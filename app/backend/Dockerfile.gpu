@@ -1,0 +1,64 @@
+# ──────────────────────────────────────────────────────────────────
+#  FeriaEstudiante Backend — Modo GPU (NVIDIA CUDA 13.2.1)
+#  Base: nvidia/cuda:13.2.1-cudnn-runtime-ubuntu22.04
+# ──────────────────────────────────────────────────────────────────
+FROM nvidia/cuda:13.2.1-cudnn-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    USE_GPU=true \
+    NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility \
+    TF_CPP_MIN_LOG_LEVEL=2
+
+# ─── Dependencias del sistema ─────────────────────────────────────
+# build-essential y g++ necesarios para compilar insightface (extensión Cython)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3.10 \
+        python3.10-dev \
+        python3-pip \
+        python3.10-distutils \
+        libgl1-mesa-glx \
+        libglib2.0-0 \
+        libgomp1 \
+        wget \
+        curl \
+        ca-certificates \
+        build-essential \
+        g++ \
+        gcc \
+    && ln -sf python3.10 /usr/bin/python \
+    && ln -sf python3.10 /usr/bin/python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+# ─── Directorio de trabajo ────────────────────────────────────────
+WORKDIR /app
+
+# ─── Instalar dependencias Python GPU ────────────────────────────
+COPY requirements.gpu.txt .
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.gpu.txt
+
+# ─── Registrar librerías CUDA instaladas por pip (torch/nvidia-*) ─
+# onnxruntime-gpu busca libnvrtc.so.12 como librería del sistema.
+# torch la instala vía pip en dist-packages/nvidia/. Con ldconfig
+# la hacemos visible al linker dinámico sin necesitar la imagen -devel.
+RUN find /usr/local/lib/python3.10/dist-packages/nvidia \
+        -maxdepth 3 -name "*.so*" -exec dirname {} \; \
+    | sort -u \
+    | tee /etc/ld.so.conf.d/nvidia-pip-libs.conf \
+    && ldconfig \
+    && echo "Libs CUDA registradas OK"
+
+# ─── Copiar código fuente ─────────────────────────────────────────
+COPY main.py .
+COPY gpu_check.py .
+COPY processors/ ./processors/
+
+# ─── Directorio de assets (montado como volumen) ─────────────────
+RUN mkdir -p /app/assets
+
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

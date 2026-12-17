@@ -1,0 +1,21 @@
+# Entorno virtual de Python
+.venv/
+
+# Caché de Python
+__pycache__/
+*.pyc
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Variables de entorno y credenciales
+.env
+
+# Resultados temporales del entrenamiento
+runs/
+
+# Configuración local de VS Code
+.vscode/
+
+# Archivos temporales de Windows
+Thumbs.db

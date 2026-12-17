@@ -1,0 +1,53 @@
+# ══════════════════════════════════════════════════════════════════
+#  FeriaEstudiante — docker-compose.lite.yml  (perfil de aula, CPU)
+#  Blur (2) + YOLO (3) + procesador propio. Sin InsightFace,
+#  sin intercambio de caras y sin TensorFlow.
+#
+#  Arranque:  docker compose -f docker-compose.lite.yml up --build
+#  Parada:    docker compose -f docker-compose.lite.yml down
+#
+#  Único modelo necesario en ./backend/assets:  yolo26n.pt (5,3 MB)
+# ══════════════════════════════════════════════════════════════════
+
+services:
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.lite
+    container_name: feria_backend_lite
+    restart: unless-stopped
+    ports:
+      - "8000:8000"                   # WebSocket directo desde el navegador
+    volumes:
+      - ./backend/assets:/app/assets:ro
+    environment:
+      - USE_GPU=false
+      - FERIA_PROFILE=lite
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s               # solo se cargan MediaPipe, YOLO26n y los procesadores propios
+    networks:
+      - feria_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile          # el mismo nginx que el perfil completo
+    container_name: feria_frontend_lite
+    restart: unless-stopped
+    ports:
+      - "${FERIA_HTTP_PORT:-80}:80"   # FERIA_HTTP_PORT=8080 si el 80 está ocupado
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - feria_net
+
+networks:
+  feria_net:
+    driver: bridge

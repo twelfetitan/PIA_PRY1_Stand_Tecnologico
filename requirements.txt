@@ -1,0 +1,8 @@
+ultralytics==8.4.236
+onnx==1.23.2
+onnxruntime
+numpy==1.26.4
+opencv-python
+matplotlib
+pyyaml
+ipykernel

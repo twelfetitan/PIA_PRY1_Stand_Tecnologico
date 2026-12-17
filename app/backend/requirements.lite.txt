@@ -1,0 +1,27 @@
+# ─── Perfil LITE: Blur + YOLO + procesador propio ─────────────────
+# Sin InsightFace, sin intercambio de caras y sin TensorFlow.
+
+# ─── Web framework ────────────────────────────────────────────────
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+websockets==12.0
+python-multipart==0.0.9
+
+# ─── Computer Vision ──────────────────────────────────────────────
+opencv-python-headless==4.11.0.86
+mediapipe==0.10.21           # 0.10.11 ya no está en PyPI (comprobado el 13/12/2026); 0.10.21 conserva mp.solutions
+numpy==1.26.4
+
+# ─── YOLO / PyTorch (CPU) ─────────────────────────────────────────
+ultralytics==8.4.236           # 8.4: primera que carga YOLO26
+torch==2.6.0+cpu
+torchvision==0.21.0+cpu
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# ─── ONNX Runtime (CPU): aquí se cargan los modelos propios ───────
+onnxruntime==1.17.0
+protobuf==4.25.3             # mediapipe 0.10.21 requiere protobuf>=4.25.3,<5
+
+# ─── Utilidades ───────────────────────────────────────────────────
+Pillow==10.3.0
+requests==2.31.0

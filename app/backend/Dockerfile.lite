@@ -1,0 +1,43 @@
+# ──────────────────────────────────────────────────────────────────
+#  FeriaEstudiante Backend — Perfil LITE (CPU)
+#  Blur + YOLO + procesador propio. Sin InsightFace ni TensorFlow.
+#  Base: python:3.10-slim-bookworm
+# ──────────────────────────────────────────────────────────────────
+FROM python:3.10-slim-bookworm
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    USE_GPU=false \
+    FERIA_PROFILE=lite
+
+# ─── Dependencias del sistema ─────────────────────────────────────
+# libGL y libglib2: opencv / mediapipe.  curl: healthcheck.
+# NO hace falta build-essential: solo lo necesitaba InsightFace.
+# Base bookworm y no bullseye: los paquetes de bullseye-security ya no están
+# en deb.debian.org (404 al instalar curl y libGL; comprobado el 16/11/2026).
+# En bookworm el paquete se llama libgl1 (libgl1-mesa-glx no existe).
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libgl1 \
+        libglib2.0-0 \
+        libgomp1 \
+        curl \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements.lite.txt .
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.lite.txt
+
+# Los assets (modelos, imágenes) se montan como volumen — no se copian aquí
+COPY main.py .
+COPY gpu_check.py .
+COPY processors/ ./processors/
+
+RUN mkdir -p /app/assets
+
+EXPOSE 8000
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

@@ -1,0 +1,80 @@
+persona
+bicicleta
+auto
+motocicleta
+avión
+autobus
+tren
+camion
+bote
+semáforo
+boca de incendio
+señal de stop
+parquímetro
+banco
+pajaro
+gato
+perro
+caballo
+oveja
+vaca
+elefante
+oso
+cebra
+jirafa
+mochila
+paraguas
+bolso
+atar
+maleta
+disco volador
+esquis
+snowboard
+pelota
+cometa
+bate
+guante
+patineta
+tabla de surf
+raqueta de tenis
+botella
+Copa de vino
+taza
+tenedor
+cuchillo
+cuchara
+bol
+banana
+manzana
+sándwich
+naranja
+brócoli
+zanahoria
+Hot dog
+pizza
+rosquilla
+pastel
+silla
+sofa
+planta
+cama
+comedor
+baño
+televisor
+portatil
+raton
+remoto
+teclado
+movil
+microonda
+horno
+tostadora
+hundir
+nevera
+libro
+reloj
+florero
+tijeras
+peluche
+secadora
+cepillo
