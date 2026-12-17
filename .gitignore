@@ -19,3 +19,10 @@ runs/
 
 # Archivos temporales de Windows
 Thumbs.db
+
+# Modelos y resultados regenerables (solo stand.onnx se entrega)
+**/runs/
+**/best.pt
+**/last.pt
+/app/backend/assets/yolo26n.pt
+/data/dataset.zip

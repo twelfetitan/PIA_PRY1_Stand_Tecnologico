@@ -5,7 +5,7 @@ FastAPI + WebSocket para procesamiento de video en tiempo real.
 Endpoints REST:
   GET  /health              → estado del servidor y modo CPU/GPU
   GET  /gpu-info            → información detallada de la GPU
-  POST /operation/{op_id}  → cambia la operación activa (1-7)
+  POST /operation/{op_id}  → cambia la operación activa (2, 3, 8, 9)
 
 WebSocket:
   WS /ws
@@ -25,7 +25,6 @@ from typing import Optional
 import cv2
 import numpy as np
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
-from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from gpu_check import get_gpu_info, USE_GPU
@@ -37,14 +36,10 @@ from processors.detector_stand import DetectorStandProcessor       # ① importa
 # ── Perfil de ejecución ─────────────────────────────────────────────────────
 # FERIA_PROFILE=lite → solo Blur (2) y YOLO (3): no se importan ni se cargan
 # InsightFace, el intercambio de caras ni la detección de edad.
-PROFILE = os.environ.get("FERIA_PROFILE", "full").lower()
-LITE    = PROFILE == "lite"
-if not LITE:
-    from processors.face_swap import FaceSwapProcessor
-    from processors.age_detection import AgeDetectionProcessor
+PROFILE = os.environ.get("FERIA_PROFILE", "lite").lower()
 
 # Operaciones que acepta el servidor en este perfil
-VALID_OPS = (2, 3, 8, 9) if LITE else tuple(range(1, 10))         # ④ operaciones válidas
+VALID_OPS = (2, 3, 8, 9)         # ④ operaciones válidas
 
 # ---------------------------------------------------------------------------
 # Estado global de la aplicación
@@ -55,8 +50,6 @@ class AppState:
     object_det:  Optional[ObjectDetectionProcessor] = None
     grayscale:   Optional[GrayscaleProcessor]       = None   # ① atributo de AppState
     detector_stand: Optional[DetectorStandProcessor] = None  # ① atributo de AppState (op. 9)
-    face_swap:   Optional["FaceSwapProcessor"]      = None   # no se carga en el perfil lite
-    age_detect:  Optional["AgeDetectionProcessor"]  = None   # no se carga en el perfil lite
     current_operation: int = 2          # Operación por defecto: Blur caras
     start_time: float = time.time()
 
@@ -93,16 +86,6 @@ async def lifespan(app: FastAPI):
     print("[Startup] Cargando DetectorStandProcessor (ONNX)...")          # ② carga en lifespan
     state.detector_stand = await loop.run_in_executor(None, DetectorStandProcessor)
 
-    if not LITE:
-        # FaceSwap se carga PRIMERO porque expone state.face_swap.app (FaceAnalysis buffalo_l)
-        # que AgeDetection reutiliza — buffalo_l solo se carga UNA vez en memoria
-        print("[Startup] Cargando FaceSwapProcessor (buffalo_l + inswapper_128)...")
-        state.face_swap = await loop.run_in_executor(None, FaceSwapProcessor)
-
-        print("[Startup] Cargando AgeDetectionProcessor (reutiliza FaceAnalysis de FaceSwap)...")
-        state.age_detect = await loop.run_in_executor(
-            None, lambda: AgeDetectionProcessor(shared_app=state.face_swap.app)
-        )
 
     print(f"[Startup] ✅ Modelos cargados (perfil {PROFILE}, operaciones {list(VALID_OPS)}). Servidor listo.")
     print("=" * 60)
@@ -167,16 +150,6 @@ async def set_operation(op_id: int):
     return {"operation": op_id, "status": "ok"}
 
 
-@app.get("/faces/{filename}")
-async def get_face_image(filename: str):
-    """Sirve las imágenes de face swap (H1.png, H2.png, M1.png, M2.png) al frontend."""
-    safe_name = os.path.basename(filename)   # evitar path traversal
-    path = os.path.join("/app/assets", safe_name)
-    if not os.path.exists(path):
-        raise HTTPException(status_code=404, detail=f"Imagen no encontrada: {safe_name}")
-    return FileResponse(path)
-
-
 # ---------------------------------------------------------------------------
 # Utilidades de frame
 # ---------------------------------------------------------------------------
@@ -212,28 +185,8 @@ def process_frame(frame: np.ndarray, operation: int) -> np.ndarray:
     """
     op = operation
 
-    # ── Operación 1: Detección de Edad ─────────────────────────────────────
-    if op == 1:
-        result = state.age_detect.process(frame)
-        if result is not None:
-            state.last_face_frame = frame.copy()
-            return result
-
-        # Fallback
-        if state.last_face_frame is not None:
-            if (state.last_fallback_frame is not None and
-                    np.array_equal(state.last_face_frame, state.last_fallback_frame) and
-                    state.cached_frames.get(op) is not None):
-                return state.cached_frames[op]
-            fallback = state.age_detect.process(state.last_face_frame.copy())
-            if fallback is not None:
-                state.last_fallback_frame = state.last_face_frame.copy()
-                state.cached_frames[op]   = fallback.copy()
-                return fallback
-        return frame
-
     # ── Operación 2: Blur de caras ──────────────────────────────────────────
-    elif op == 2:
+    if op == 2:
         detections = state.face_blur.detect_faces_mediapipe(frame)
         if detections:
             result = state.face_blur.process(frame)
@@ -267,25 +220,6 @@ def process_frame(frame: np.ndarray, operation: int) -> np.ndarray:
     # ── Operación 9: Detector del stand (ONNX propio) ───────────────────────
     elif op == 9:                                                     # ③ rama en process_frame
         return state.detector_stand.process(frame)
-
-    # ── Operaciones 4-7: Face Swap ──────────────────────────────────────────
-    elif op in (4, 5, 6, 7):
-        result = state.face_swap.process(frame, op)
-        if result is not frame:          # swap tuvo éxito
-            state.last_face_frame = frame.copy()
-            return result
-
-        if state.last_face_frame is not None:
-            if (state.last_fallback_frame is not None and
-                    np.array_equal(state.last_face_frame, state.last_fallback_frame) and
-                    state.cached_frames.get(op) is not None):
-                return state.cached_frames[op]
-            fallback = state.face_swap.process(state.last_face_frame.copy(), op)
-            if fallback is not state.last_face_frame:
-                state.last_fallback_frame = state.last_face_frame.copy()
-                state.cached_frames[op]   = fallback.copy()
-                return fallback
-        return frame
 
     return frame
 

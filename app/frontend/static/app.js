@@ -28,7 +28,7 @@ const state = {
   videoUrl:        null,   // URL local del fichero de vídeo, si la fuente es un fichero
   videoName:       null,   // su nombre, para enseñarlo en el selector
   mirror:          true,   // espejo solo con la cámara: un fichero se envía tal como es
-  validOps:        [1, 2, 3, 4, 5, 6, 7],   // lo corrige /health (campo "operations")
+  validOps:        [2, 3, 8, 9],   // lo corrige /health (campo "operations")
 };
 
 const $ = id => document.getElementById(id);
@@ -53,8 +53,7 @@ const captureCtx        = captureCanvas.getContext("2d");
 const outputCtx         = outputCanvas.getContext("2d");
 
 const OP_NAMES = {
-  1: "Edad", 2: "Blur Cares", 3: "Objectes",
-  4: "Face Swap H1", 5: "Face Swap H2", 6: "Face Swap M1", 7: "Face Swap M2",
+  2: "Blur Cares", 3: "Objectes",
   8: "Grisos", 9: "Stand",
 };
 
@@ -389,8 +388,6 @@ function applyProfile(operations) {
   opButtons.forEach(btn => {
     btn.style.display = operations.includes(parseInt(btn.dataset.op)) ? "" : "none";
   });
-  const swapSection = $("swapSection");
-  if (swapSection) swapSection.style.display = operations.some(op => op >= 4 && op <= 7) ? "" : "none";
   const keyHint = $("keyHint");
   if (keyHint) keyHint.textContent = `(tecles ${operations.join(", ")})`;
 }
@@ -422,19 +419,6 @@ async function fetchHealth() {
   } catch (e) { /* silencioso */ }
 }
 
-function loadFaceImages() {
-  // Las imágenes están en backend/assets/ montado como volumen nginx bajo /faces/
-  // Se sirven directamente por nginx sin pasar por FastAPI ni por el puerto 8000
-  const faces = { 4: "H1.png", 5: "H2.png", 6: "M1.png", 7: "M2.png" };
-  Object.entries(faces).forEach(([op, file]) => {
-    const imgEl = $(`swapImg${op}`);
-    if (!imgEl) return;
-    if (!state.validOps.includes(parseInt(op))) return;   // perfil lite: no se piden las caras
-    imgEl.src = `/faces/${file}`;
-    imgEl.onerror = () => { imgEl.src = ""; };
-  });
-}
-
 // ── Eventos ───────────────────────────────────────────────────
 document.addEventListener("keydown", (e) => {
   const key = parseInt(e.key);
@@ -445,7 +429,6 @@ opButtons.forEach(btn => btn.addEventListener("click", () => setOperation(parseI
 // ── Arranque ───────────────────────────────────────────────────
 (async function init() {
   await fetchHealth();     // primero el perfil: oculta lo que el servidor no ofrece
-  loadFaceImages();
 
   // Iniciar la fuente: la última cámara; el selector ofrece las demás y un fichero de vídeo
   await initWebcam();
