@@ -8,11 +8,13 @@
 | 1 | raton | Computer mouse |
 | 2 | auriculares | Headphones |
 
-## 2. Origen de las imágenes
+## 2. Procedencia de las imágenes
 
-Las imágenes proceden de Open Images, con licencia CC BY 2.0. También se han realizado seis fotografías propias para la prueba independiente.
+Las imágenes proceden de Open Images V7, con licencia CC BY 2.0.
 
-Los créditos de las imágenes descargadas se encuentran en `data/CREDITOS.csv`.
+La información sobre la autoría, procedencia y licencia de cada imagen se encuentra en `data/CREDITOS.csv`.
+
+También se han incorporado seis fotografías propias, desde `prueba1.jpeg` hasta `prueba6.jpeg`, realizadas por mi y anotadas manualmente mediante LabelImg. Estas fotografías pertenecen exclusivamente al conjunto de prueba.
 
 ## 3. Distribución del dataset
 
@@ -20,52 +22,69 @@ Los créditos de las imágenes descargadas se encuentran en `data/CREDITOS.csv`.
 |---|---:|
 | Entrenamiento | 600 |
 | Validación | 150 |
-| Prueba independiente | 30 |
+| Prueba | 30 |
 | Total | 780 |
 
-La prueba independiente contiene 24 imágenes de Open Images y 6 fotografías propias.
+El conjunto de prueba contiene 24 imágenes de Open Images y 6 fotografías propias.
 
-## 4. Anotaciones
-
-Las anotaciones utilizan el formato YOLO, con las coordenadas normalizadas de las cajas delimitadoras.
-
-Número de cajas de entrenamiento y validación:
+### Anotaciones de entrenamiento y validación
 
 | Clase | Cajas |
 |---|---:|
-| movil | 324 |
-| raton | 293 |
-| auriculares | 283 |
+| Móvil | 324 |
+| Ratón | 293 |
+| Auriculares | 283 |
 | Total | 900 |
 
-Las anotaciones de Open Images se han convertido automáticamente al formato YOLO. Las fotografías propias se han anotado manualmente mediante LabelImg.
+## 4. Formato de las anotaciones
 
-## 5. Preparación y filtrado
+Las anotaciones utilizan el formato YOLO:
 
-Para preparar el dataset se ha adaptado el script del ejemplo del profesor.
+Las coordenadas están normalizadas entre 0 y 1.
 
-Se han aplicado los siguientes filtros:
+Las etiquetas de Open Images se han convertido automáticamente mediante Python. Las fotografías propias se han anotado utilizando LabelImg.
 
-- Exclusión de imágenes con anotaciones de personas.
-- Exclusión de objetos anotados como grupos o dibujos.
-- Máximo de 15 cajas de las clases seleccionadas por imagen.
+## 5. Selección de imágenes
+
+Para preparar el dataset se aplicaron los siguientes criterios:
+
+- Exclusión de imágenes con personas anotadas.
+- Exclusión de objetos anotados como grupos o representaciones.
+- Máximo de 15 cajas por imagen.
 - Licencia CC BY 2.0.
-- Redimensionado de las imágenes a un máximo de 640 píxeles por lado.
-- Separación de imágenes entre entrenamiento, validación y prueba mediante sus identificadores.
+- Redimensionamiento a un máximo de 640 píxeles por lado.
+- Separación de los identificadores de entrenamiento, validación y prueba.
 
-Se ha realizado una revisión visual parcial de las imágenes seleccionadas.
+Se realizó una revisión visual parcial de las imágenes seleccionadas.
 
 ## 6. Ampliación del dataset
 
 Inicialmente se utilizaron 300 imágenes de entrenamiento y 75 de validación.
 
-Tras evaluar el primer modelo, se decidió duplicar ambos conjuntos mediante el script `ampliar_dataset.py`, conservando las imágenes anteriores y evitando repetir sus identificadores.
+Tras evaluar el primer modelo, se decidió ampliar el dataset hasta 600 imágenes de entrenamiento y 150 de validación mediante `ampliar_dataset.py`.
 
-Las 30 imágenes de prueba se mantuvieron sin cambios para comparar los resultados de ambos modelos.
+La ampliación permitió mejorar los resultados del modelo, especialmente en la clase auriculares.
 
-## 7. Estructura
+## 7. Revisión del conjunto de prueba
 
-```text
+Durante la revisión se identificaron dos imágenes que no cumplían adecuadamente las condiciones del stand.
+
+| Imagen original | Motivo | Imagen sustituta |
+|---|---|---|
+| `700ae7809d70d38e.jpg` | Captura de pantalla | `6df2808575da8d2e.jpg` |
+| `edede358fde9f04a.jpg` | Presencia de una persona | `aefbe8e355b22942.jpg` |
+
+Las nuevas imágenes proceden de Open Images y fueron seleccionadas mediante revisión visual, sin consultar sus predicciones.
+
+Se actualizaron las etiquetas YOLO y el fichero `CREDITOS.csv`.
+
+Se mantienen las 30 imágenes de prueba y no se modificaron los conjuntos de entrenamiento y validación ni el modelo entrenado.
+
+Los resultados anteriores se conservaron para documentar la evolución del proyecto.
+
+## 8. Estructura
+
+```
 data/
 ├── train/
 │   ├── images/
@@ -80,8 +99,8 @@ data/
 └── data.yaml
 ```
 
-## 8. Referencias
+## 9. Referencias
 
 - Open Images: https://storage.googleapis.com/openimages/web/index.html
-- Licencia CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
-- Ejemplo del profesor: La mesa de fruta.
+- Licencia: https://creativecommons.org/licenses/by/2.0/
+- LabelImg: https://github.com/HumanSignal/labelImg

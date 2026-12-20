@@ -1,134 +1,211 @@
-# PIA PRY1 - Stand tecnológico
+# Stand tecnológico · detector del stand
 
-## 1. Descripción del proyecto
+## 1. Qué es
 
-Proyecto de detección de objetos mediante visión artificial para un stand tecnológico.
-
-El sistema permite detectar tres tipos de objetos:
+Aplicación de visión artificial capaz de detectar tres tipos de dispositivos y accesorios tecnológicos:
 
 - Móviles.
 - Ratones.
 - Auriculares.
 
-El proyecto está basado en la aplicación proporcionada por el profesor, incorporando un modelo YOLO entrenado para estas tres clases.
+El detector se integra en la operación 9 de la aplicación proporcionada por el profesor.
 
-## 2. Puesta en marcha
+### Objetivos y resultados
+
+| Clase | Precisión objetivo | Precisión obtenida | Exhaustividad objetivo | Exhaustividad obtenida |
+|---|---:|---:|---:|---:|
+| Móvil | 80 % | 93,33 % | 75 % | 93,33 % |
+| Ratón | 80 % | 80 % | 75 % | 80 % |
+| Auriculares | 80 % | 88,89 % | 75 % | 80 % |
+
+| Rendimiento | Objetivo | Resultado |
+|---|---:|---:|
+| FPS en CPU | 10 FPS | 10,1–10,2 FPS |
+
+La latencia mediana del modelo en la evaluación offline es de 14,5 ms.
+
+Se cumplen los objetivos de precisión y exhaustividad, así como el objetivo de FPS en las tres capturas realizadas.
+
+## 2. Cómo se arranca
 
 ### Requisitos
 
-- Docker Desktop.
-- Cámara web o archivo de vídeo.
-- Modelo `stand.onnx` incluido en el proyecto.
+- Docker y Docker Compose.
+- Conexión a Internet durante la primera instalación.
+- Puertos 80 y 8000 disponibles.
 
-Descargar el modelo general utilizado por la operación 3, si no está disponible:
+Clonar el repositorio:
 
-```powershell
-Invoke-WebRequest -Uri "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt" -OutFile "app/backend/assets/yolo26n.pt"
+```bash
+git clone https://github.com/twelfetitan/PIA_PRY1_Stand_Tecnologico.git
+cd PIA_PRY1_Stand_Tecnologico
 ```
 
-Desde la raíz del proyecto:
+Descargar el modelo general utilizado por la operación 3:
 
-```powershell
+```bash
+curl -L -o app/backend/assets/yolo26n.pt https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt
+```
+
+Arrancar la aplicación:
+
+```bash
 cd app
 docker compose -f docker-compose.lite.yml up --build -d
 ```
 
-Acceder a la aplicación desde:
+Comprobar el estado del backend:
 
-[http://localhost](http://localhost)
+```bash
+curl http://localhost:8000/health
+```
+
+Abrir en el navegador:
+
+http://localhost
 
 Para detener la aplicación:
 
-```powershell
+```bash
 docker compose -f docker-compose.lite.yml down
 ```
 
-## 3. Funcionamiento
+## 3. La operación
 
-La operación 9 permite detectar los objetos del stand utilizando el modelo personalizado.
+La operación 9 permite detectar los objetos del stand utilizando la cámara o un fichero de vídeo.
 
-El procesamiento de cada imagen consiste en:
+Para activarla, seleccionar la operación correspondiente al stand o pulsar la tecla 9.
 
-1. Redimensionar la imagen mediante letterbox.
-2. Preparar la entrada del modelo en formato NCHW.
-3. Ejecutar la inferencia mediante ONNX Runtime.
-4. Filtrar las detecciones por confianza.
-5. Aplicar NMS para eliminar detecciones redundantes.
-6. Recuperar las coordenadas originales.
-7. Dibujar las cajas y etiquetas sobre la imagen.
+El procesamiento realizado es:
 
-## 4. Modelo y entrenamiento
+1. Captura de la imagen.
+2. Redimensionamiento mediante letterbox.
+3. Normalización y conversión al formato NCHW.
+4. Inferencia mediante ONNX Runtime.
+5. Filtrado por confianza.
+6. Aplicación de NMS.
+7. Conversión de las coordenadas al tamaño original.
+8. Representación de las cajas, clases y confianza.
 
-| Parámetro                   | Valor                      |
-| --------------------------- | -------------------------- |
-| Modelo                      | YOLO26n                    |
-| Resolución                  | 640 × 640                  |
-| Épocas                      | 100                        |
-| Semilla                     | 0                          |
-| Entrenamiento               | 600 imágenes               |
-| Validación                  | 150 imágenes               |
-| Prueba independiente        | 30 imágenes                |
-| GPU de entrenamiento        | NVIDIA RTX 5070 Laptop GPU |
-| Formato de exportación      | ONNX                       |
-| Opset                       | 17                         |
-| Inferencia en la aplicación | CPU                        |
+### Capturas de funcionamiento
 
-El entrenamiento se encuentra en `notebooks/01_entrenamiento.ipynb`.
+| Objeto | Confianza | FPS | Latencia de inferencia |
+|---|---:|---:|---:|
+| Móvil | 88 % | 10,2 | 21 ms |
+| Ratón | 81 % | 10,1 | 21 ms |
+| Auriculares | 66 % | 10,1 | 21 ms |
 
-La información sobre el dataset se encuentra en [docs/dataset.md](docs/dataset.md).
+![Detección de móvil](capturaRealOp9.png)
 
-## 5. Parámetros y resultados
+![Detección de ratón](capturaRealOp9_2.png)
 
-### Parámetros de detección
+![Detección de auriculares](capturaRealOp9_3.png)
 
-| Parámetro                | Valor |
-| ------------------------ | ----- |
-| Umbral de confianza      | 0.40  |
-| IoU de NMS               | 0.45  |
-| IoU mínimo de evaluación | 0.50  |
+## 4. El modelo
 
-### Resultados sobre las 30 imágenes de prueba
+Se utiliza un modelo YOLO26n entrenado específicamente para el stand tecnológico.
 
-| Clase       | Precisión | Exhaustividad |
-| ----------- | --------: | ------------: |
-| Móvil       |   88,24 % |       93,75 % |
-| Ratón       |      80 % |          80 % |
-| Auriculares |     100 % |          80 % |
+| Característica | Valor |
+|---|---|
+| Arquitectura | YOLO26n |
+| Formato | ONNX |
+| Opset | 17 |
+| IR | 8 |
+| Entrada | `[1, 3, 640, 640]` |
+| Salida | `[1, 7, 8400]` |
+| Tamaño aproximado | 9,4 MB |
+| Épocas | 100 |
+| Imágenes de entrenamiento | 600 |
+| Imágenes de validación | 150 |
+| Imágenes de prueba | 30 |
 
-Los objetivos establecidos son una precisión mínima del 80 % y una exhaustividad mínima del 75 % por clase.
+### Clases
 
-El modelo cumple ambos objetivos en las tres clases.
+| ID | Clase |
+|---|---|
+| 0 | movil |
+| 1 | raton |
+| 2 | auriculares |
 
-La latencia mediana obtenida durante la evaluación es de 14,4 ms por imagen. Este valor corresponde a la evaluación del detector y no a los FPS reales de la aplicación.
+El entrenamiento se realizó en local utilizando una NVIDIA GeForce RTX 5070 Laptop GPU.
 
-El objetivo de rendimiento en la aplicación es de al menos 10 FPS.
+La inferencia en la aplicación se realiza mediante ONNX Runtime con CPU.
 
-La evaluación se encuentra en `notebooks/02_evaluacion.ipynb`.
+### Versiones utilizadas
 
-## 6. Limitaciones y posibles mejoras
+- Python 3.12.
+- Ultralytics 8.4.236.
+- ONNX 1.23.2.
+- ONNX Runtime 1.17.0 en Docker.
 
-El modelo puede presentar dificultades cuando:
+### Entrenamiento y evaluación
 
-- Los objetos aparecen parcialmente visibles.
-- Existen dispositivos con formas similares.
-- Los objetos son demasiado pequeños.
-- Aparecen varios objetos en escenas complejas.
-- Los objetos presentan formas diferentes a las habituales.
-
-La ampliación del dataset ha permitido reducir los errores de 22 a 11 sobre las mismas imágenes de prueba.
-
-Documentación adicional:
-
-- [Dataset](docs/dataset.md).
-- [Registro de decisiones](docs/decisiones.md).
+- [Entrenamiento](notebooks/01_entrenamiento.ipynb).
+- [Evaluación](notebooks/02_evaluacion.ipynb).
+- [Experimentos](notebooks/03_experimentos.ipynb).
+- [Documentación del dataset](docs/dataset.md).
+- [Créditos de las imágenes](data/CREDITOS.csv).
 - [Análisis de errores](docs/fallos.md).
+- [Registro de decisiones](docs/decisiones.md).
 
-## 7. Créditos y uso de inteligencia artificial
+## 5. Parámetros
 
-El proyecto parte del ejemplo «La mesa de fruta» proporcionado por el profesor.
+| Parámetro | Valor |
+|---|---:|
+| Resolución de entrada | 640 × 640 |
+| STAND_CONF | 0,40 |
+| STAND_IOU | 0,45 |
+| TARGET_FPS | 30 |
+| JPEG_QUALITY | 0,65 |
+| intra_op_num_threads | 4 |
 
-Las imágenes externas proceden de Open Images y tienen licencia CC BY 2.0.
+`STAND_CONF` establece el umbral de confianza de las detecciones.
 
-Se ha utilizado ChatGPT como herramienta de apoyo para la adaptación del código, la resolución de errores y la preparación de la documentación.
+`STAND_IOU` establece el umbral utilizado durante la supresión de detecciones superpuestas mediante NMS.
 
-Las pruebas, el entrenamiento y la ejecución de la aplicación se han realizado en el equipo local.
+`TARGET_FPS` establece la frecuencia objetivo de los intentos de captura del frontend.
+
+`JPEG_QUALITY` establece la calidad JPEG de los fotogramas enviados al servidor.
+
+`intra_op_num_threads` establece el número de hilos utilizados para el paralelismo interno de las operaciones de ONNX Runtime.
+
+### Optimización del rendimiento
+
+Inicialmente, la aplicación obtenía entre 8,3 y 9,1 FPS.
+
+Se aumentó la frecuencia objetivo de captura de 15 a 30 FPS, se redujo la calidad JPEG de 0,75 a 0,65 y se configuraron cuatro hilos para el paralelismo interno de ONNX Runtime.
+
+Tras estos cambios, las tres capturas registraron entre 10,1 y 10,2 FPS, sin modificar el modelo entrenado.
+
+## 6. Limitaciones
+
+El modelo puede presentar errores en las siguientes situaciones:
+
+- Objetos parcialmente visibles.
+- Fondos complejos.
+- Dispositivos electrónicos similares.
+- Perspectivas poco habituales.
+- Presencia de varios objetos simultáneamente.
+- Tipos de auriculares poco representados en el entrenamiento.
+
+En la evaluación definitiva se obtuvieron 34 verdaderos positivos, 5 falsos positivos y 6 falsos negativos.
+
+El total es de 11 errores distribuidos en 7 de las 30 imágenes de prueba.
+
+La latencia mediana del modelo en la evaluación offline fue de 14,5 ms. En las capturas de la aplicación se registraron 21 ms de inferencia y entre 10,1 y 10,2 FPS.
+
+El rendimiento puede variar según el equipo, la cámara, la iluminación y la carga del sistema. Las capturas representan mediciones puntuales y no una prueba prolongada.
+
+## 7. Uso de IA
+
+Se ha utilizado ChatGPT como herramienta de apoyo durante el desarrollo del proyecto, principalmente para:
+
+- Adaptar los scripts de preparación del dataset.
+- Resolver errores de configuración y ejecución.
+- Interpretar los resultados del entrenamiento y la evaluación.
+- Optimizar el rendimiento de la aplicación.
+- Preparar y revisar la documentación.
+
+La aplicación y los cuadernos se basan en el ejemplo proporcionado por el profesor y se han adaptado al stand tecnológico.
+
+El entrenamiento, las pruebas y la integración del modelo se han realizado en el equipo local.

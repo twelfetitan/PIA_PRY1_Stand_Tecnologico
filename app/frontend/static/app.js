@@ -8,8 +8,8 @@
 const CONFIG = {
   WS_URL:              `ws://${location.hostname}:8000/ws`,
   API_URL:             `http://${location.hostname}:8000`,
-  TARGET_FPS:          15,
-  JPEG_QUALITY:        0.75,
+  TARGET_FPS:          30,
+  JPEG_QUALITY:        0.65,
   RECONNECT_MS:        2500,
   HEALTH_INTERVAL_MS:  5000,
 };

@@ -1,65 +1,223 @@
 # Registro de decisiones
 
-## 1. Selección y preparación del dataset
+## Registro 1. Lenguaje de la aplicación
 
-**Decisión:** utilizar Open Images como fuente principal de imágenes para las clases movil, raton y auriculares.
+### Contexto
 
-**Motivo:** permite obtener imágenes variadas con anotaciones existentes y licencia CC BY 2.0.
+La aplicación debe capturar imágenes, procesarlas mediante el detector y mostrar los resultados en tiempo real.
 
-**Resultado:** 600 imágenes de entrenamiento, 150 de validación y 900 cajas anotadas entre ambos conjuntos.
+### Opciones
 
-## 2. Prueba independiente
+| Opción | Ventajas | Inconvenientes |
+|---|---|---|
+| Python | Integración con OpenCV y ONNX Runtime. | Menor rendimiento potencial que C++. |
+| C++ | Alto rendimiento. | Mayor complejidad de desarrollo. |
+| JavaScript | Ejecución en el navegador. | Dependencia del navegador y sus capacidades. |
 
-**Decisión:** utilizar 24 imágenes de Open Images y 6 fotografías propias.
+### Mi medida
 
-**Motivo:** evaluar el modelo tanto con imágenes externas como en condiciones reales del stand.
+Inicialmente, las capturas realizadas con la operación 9 mostraron un rendimiento inferior a 10 FPS.
 
-**Resultado:** 30 imágenes de prueba que no se han utilizado para entrenar el modelo.
+Se realizaron tres modificaciones para mejorar el rendimiento:
 
-## 3. Entorno de entrenamiento
-
-**Decisión:** realizar el entrenamiento en local utilizando una NVIDIA RTX 5070 Laptop GPU.
-
-**Motivo:** disponer de aceleración mediante CUDA y evitar las limitaciones de tiempo de Google Colab.
-
-Se ha utilizado Python, un entorno virtual y Visual Studio Code. La aplicación ejecuta el modelo ONNX mediante ONNX Runtime en CPU.
-
-## 4. Exportación e integración
-
-**Decisión:** exportar el modelo entrenado al formato ONNX con opset 17.
-
-**Motivo:** mantener la compatibilidad con la aplicación proporcionada por el profesor y realizar inferencias sin depender de PyTorch en el detector personalizado.
-
-El modelo se encuentra en `app/backend/assets/stand.onnx` y se utiliza en la operación 9.
-
-## 5. Entrenamiento y mejora del modelo
-
-Se ha utilizado YOLO26n con los siguientes parámetros:
-
-- Resolución: 640 × 640.
-- Épocas: 100.
-- Semilla: 0.
-
-El primer entrenamiento utilizó 300 imágenes de entrenamiento y 75 de validación. Los resultados no alcanzaron todos los objetivos establecidos.
-
-Se realizaron experimentos con diferentes umbrales de confianza: 0.40, 0.35, 0.30 y 0.25. Reducir el umbral no solucionó suficientemente los problemas de detección.
-
-Por este motivo, se decidió duplicar el conjunto de entrenamiento y validación, manteniendo las 30 imágenes de prueba originales.
-
-### Comparación de resultados
-
-| Métrica | Primer modelo | Segundo modelo |
+| Parámetro | Original | Definitivo |
 |---|---:|---:|
-| Precisión móvil | 91,67 % | 88,24 % |
-| Exhaustividad móvil | 68,75 % | 93,75 % |
-| Precisión ratón | 71,43 % | 80 % |
-| Exhaustividad ratón | 66,67 % | 80 % |
-| Precisión auriculares | 100 % | 100 % |
-| Exhaustividad auriculares | 30 % | 80 % |
-| Errores totales | 22 | 11 |
+| TARGET_FPS | 15 | 30 |
+| JPEG_QUALITY | 0,75 | 0,65 |
+| intra_op_num_threads | Automático | 4 |
 
-Se ha seleccionado el segundo modelo, manteniendo un umbral de confianza de 0.40 y un IoU de NMS de 0.45.
+Los resultados obtenidos fueron:
 
-El modelo definitivo cumple los objetivos de precisión y exhaustividad sin necesidad de modificar los porcentajes establecidos en el plan.
+| Objeto | FPS anteriores | FPS finales | Latencia anterior | Latencia final |
+|---|---:|---:|---:|---:|
+| Móvil | 8,9 | 10,2 | 23 ms | 21 ms |
+| Ratón | 9,1 | 10,1 | 25 ms | 21 ms |
+| Auriculares | 8,3 | 10,1 | 26 ms | 21 ms |
 
-La comparación se ha realizado sobre las mismas 30 imágenes de prueba, por lo que este conjunto ya había sido evaluado anteriormente.
+Las mediciones finales se encuentran en las capturas `capturaRealOp9_1.png`, `capturaRealOp9_2.png` y `capturaRealOp9_3.png`.
+
+### Decisión
+
+Mantener Python en el backend y JavaScript en el frontend, siguiendo la aplicación proporcionada por el profesor.
+
+Esta opción facilita la integración del modelo ONNX y permite reutilizar la estructura existente.
+
+Mediante pequeños ajustes de configuración se ha alcanzado el objetivo de rendimiento en las tres capturas sin cambiar el lenguaje ni la arquitectura de la aplicación.
+
+### Cuándo la cambiaría
+
+Si el rendimiento fuera insuficiente después de optimizar el procesamiento, valoraría utilizar C++ en las operaciones más costosas.
+
+## Registro 2. Cómo se ejecuta el modelo
+
+### Contexto
+
+El modelo debe integrarse en la operación 9 y ejecutarse utilizando CPU.
+
+### Opciones
+
+| Opción | Ventajas | Inconvenientes |
+|---|---|---|
+| PyTorch (.pt) | Integración directa con Ultralytics. | Mayor dependencia del entorno de entrenamiento. |
+| ONNX Runtime | Portabilidad y ejecución independiente de PyTorch. | Requiere exportar el modelo. |
+| ONNX en navegador | Procesamiento en el cliente. | Dependencia del dispositivo y navegador. |
+
+### Mi medida
+
+Se han comparado ambos formatos utilizando las mismas 30 imágenes de validación, resolución de 640 × 640 y ejecución en CPU.
+
+| Característica | PyTorch | ONNX |
+|---|---:|---:|
+| Tamaño | 5,2 MiB | 9,4 MiB |
+| Latencia mediana de inferencia | 32,74 ms | 19,75 ms |
+| Tiempo total mediano | 35,53 ms | 24,99 ms |
+
+Los resultados se encuentran en `03_experimentos.ipynb`, en el apartado de comparación de PyTorch y ONNX en CPU.
+
+En la aplicación definitiva se obtuvieron entre 10,1 y 10,2 FPS y una latencia de inferencia de 21 ms.
+
+### Decisión
+
+Utilizar ONNX Runtime con CPU.
+
+ONNX reduce la latencia de inferencia un 39,7 % y el tiempo total de procesamiento un 29,7 % respecto a PyTorch en el experimento realizado.
+
+Aunque el fichero ocupa más espacio, ofrece un mejor rendimiento y permite ejecutar el detector sin depender de PyTorch en la operación 9.
+
+Además, cumple los requisitos de exportación e integración establecidos en el proyecto.
+
+### Cuándo la cambiaría
+
+Si la aplicación necesitara procesar más imágenes por segundo, valoraría utilizar aceleración mediante GPU o ejecutar el modelo en el navegador.
+
+## Registro 3. Plataforma de entrenamiento
+
+### Contexto
+
+El entrenamiento requiere una plataforma capaz de ejecutar YOLO utilizando aceleración por GPU.
+
+### Opciones
+
+| Opción | Ventajas | Inconvenientes |
+|---|---|---|
+| Equipo local | Control del entorno y disponibilidad. | Dependencia del hardware propio. |
+| Google Colab | Acceso a GPU sin instalación local. | Límites de sesión y disponibilidad. |
+| Servicios cloud | Recursos escalables. | Posible coste económico. |
+
+### Mi medida
+
+El entrenamiento definitivo se realizó mediante una NVIDIA GeForce RTX 5070 Laptop GPU.
+
+El entrenamiento de 100 épocas con 600 imágenes de entrenamiento y 150 de validación duró aproximadamente 14 minutos.
+
+La configuración y los resultados se encuentran en `01_entrenamiento.ipynb`.
+
+### Decisión
+
+Realizar el entrenamiento en local utilizando Visual Studio Code, un entorno virtual de Python y PyTorch con CUDA.
+
+El equipo dispone de una GPU compatible y permite mantener el control sobre los archivos y las dependencias.
+
+### Cuándo la cambiaría
+
+Utilizaría Google Colab o servicios cloud si el dataset aumentara considerablemente o el equipo local no dispusiera de suficientes recursos.
+
+## Registro 4. Entorno de modelado
+
+### Contexto
+
+Es necesario preparar las imágenes, entrenar el modelo, exportarlo y evaluar su funcionamiento.
+
+### Opciones
+
+| Herramienta | Uso |
+|---|---|
+| Open Images | Obtención de imágenes y anotaciones. |
+| Python | Preparación y ampliación del dataset. |
+| LabelImg | Anotación de fotografías propias. |
+| Ultralytics | Entrenamiento y exportación. |
+| ONNX Runtime | Inferencia del modelo. |
+| Visual Studio Code | Desarrollo y ejecución de notebooks. |
+
+### Mi medida
+
+El modelo exportado presenta las siguientes características:
+
+- Entrada: `[1, 3, 640, 640]`.
+- Salida: `[1, 7, 8400]`.
+- ONNX opset: 17.
+- ONNX IR: 8.
+- Tamaño aproximado: 9,4 MB.
+- Latencia mediana en la evaluación offline: 14,5 ms.
+
+Las características se comprobaron mediante `01_entrenamiento.ipynb` y `02_evaluacion.ipynb`.
+
+### Decisión
+
+Utilizar Ultralytics para entrenar y exportar el modelo, ONNX Runtime para la inferencia y Python para preparar el dataset.
+
+Se utiliza LabelImg únicamente para las fotografías propias.
+
+Estas herramientas permiten reutilizar los cuadernos del profesor y mantener la compatibilidad con la aplicación.
+
+### Cuándo la cambiaría
+
+Si fuera necesario utilizar otro formato de exportación, otra arquitectura o un sistema de anotación colaborativo.
+
+## Registro 5. Modelo elegido
+
+### Contexto
+
+El modelo debe detectar móviles, ratones y auriculares, manteniendo un equilibrio entre precisión y velocidad.
+
+### Opciones
+
+| Opción | Ventajas | Inconvenientes |
+|---|---|---|
+| YOLO26n | Modelo ligero y adecuado para CPU. | Menor capacidad que modelos más grandes. |
+| YOLO26s | Mayor capacidad de aprendizaje. | Mayor coste computacional. |
+| YOLO26m | Mayor capacidad de representación. | Mayor tamaño y latencia potencial. |
+
+### Mi medida
+
+Se realizaron dos entrenamientos con YOLO26n.
+
+| Característica | V1 | V2 |
+|---|---:|---:|
+| Imágenes de entrenamiento | 300 | 600 |
+| Imágenes de validación | 75 | 150 |
+| Épocas | 100 | 100 |
+| Resolución | 640 | 640 |
+| Errores sobre la prueba original | 22 | 11 |
+
+También se probaron diferentes umbrales de confianza sobre el conjunto de validación mediante `03_experimentos.ipynb`.
+
+Se mantuvo el umbral de confianza de 0,40 y el umbral NMS IoU de 0,45.
+
+Posteriormente se corrigieron dos imágenes del conjunto de prueba por incumplir los criterios del dataset. No se modificó ni se volvió a entrenar el modelo.
+
+Los resultados sobre el conjunto de prueba definitivo son:
+
+| Clase | Precisión | Exhaustividad |
+|---|---:|---:|
+| Móvil | 93,33 % | 93,33 % |
+| Ratón | 80 % | 80 % |
+| Auriculares | 88,89 % | 80 % |
+
+La latencia mediana en la evaluación offline es de 14,5 ms.
+
+Tras optimizar la aplicación, las tres capturas registraron entre 10,1 y 10,2 FPS utilizando CPU.
+
+### Decisión
+
+Utilizar YOLO26n entrenado durante 100 épocas, con una resolución de 640 × 640 y exportado a ONNX con opset 17.
+
+El modelo cumple los objetivos de precisión y exhaustividad, y la aplicación alcanza el objetivo de rendimiento en las capturas realizadas.
+
+La ampliación del dataset permitió mejorar los resultados sin aumentar el tamaño de la arquitectura.
+
+### Cuándo la cambiaría
+
+Si el modelo no cumpliera los objetivos en nuevas condiciones, ampliaría el dataset con imágenes representativas.
+
+Si esto no fuera suficiente, valoraría utilizar YOLO26s, teniendo en cuenta el aumento de latencia y coste computacional.

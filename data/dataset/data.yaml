@@ -1,6 +1,0 @@
-train: train/images
-val: val/images
-names:
-  0: movil
-  1: raton
-  2: auriculares

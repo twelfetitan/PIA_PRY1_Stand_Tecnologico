@@ -1,31 +1,16 @@
-# Entorno virtual de Python
 .venv/
-
-# Caché de Python
 __pycache__/
 *.pyc
-
-# Jupyter Notebook
 .ipynb_checkpoints/
-
-# Variables de entorno y credenciales
 .env
-
-# Resultados temporales del entrenamiento
 runs/
-
-# Configuración local de VS Code
 .vscode/
-
-# Archivos temporales de Windows
 Thumbs.db
-
-# Modelos y resultados regenerables (solo stand.onnx se entrega)
-**/runs/
-**/best.pt
-**/last.pt
-/app/backend/assets/yolo26n.pt
+Desktop.ini
+*.pt
+*.cache
+/stand_v1.onnx
 /data/dataset.zip
-
-# Documentacion y referencias locales
 openimages_csv/
+descartadas.txt
+candidatas_prueba/
