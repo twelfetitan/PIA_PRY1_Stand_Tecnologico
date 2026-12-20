@@ -34,7 +34,7 @@ Los resultados obtenidos fueron:
 | Ratón | 9,1 | 10,1 | 25 ms | 21 ms |
 | Auriculares | 8,3 | 10,1 | 26 ms | 21 ms |
 
-Las mediciones finales se encuentran en las capturas `capturaRealOp9_1.png`, `capturaRealOp9_2.png` y `capturaRealOp9_3.png`.
+Las mediciones finales se encuentran en las capturas `capturaRealOp9.png`, `capturaRealOp9_2.png` y `capturaRealOp9_3.png`.
 
 ### Decisión
 
