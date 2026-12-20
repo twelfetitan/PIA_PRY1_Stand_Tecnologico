@@ -26,3 +26,6 @@ Thumbs.db
 **/last.pt
 /app/backend/assets/yolo26n.pt
 /data/dataset.zip
+
+# Documentacion y referencias locales
+openimages_csv/
