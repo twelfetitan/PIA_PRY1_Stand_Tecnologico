@@ -48,7 +48,14 @@ class DetectorStandProcessor:
     def __init__(self, ruta_modelo: str = MODELO):
         if not os.path.exists(ruta_modelo):
             raise FileNotFoundError(f"No existe el modelo {ruta_modelo}: cópialo a backend/assets/")
-        self.sesion = ort.InferenceSession(ruta_modelo, providers=["CPUExecutionProvider"])
+        opciones = ort.SessionOptions()
+        opciones.intra_op_num_threads = 4
+
+        self.sesion = ort.InferenceSession(
+            ruta_modelo,
+            sess_options=opciones,
+            providers=["CPUExecutionProvider"]
+        )
         entrada = self.sesion.get_inputs()[0]
         self.nombre_entrada = entrada.name
 
