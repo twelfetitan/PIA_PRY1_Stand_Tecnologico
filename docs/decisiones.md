@@ -210,9 +210,13 @@ Tras optimizar la aplicación, las tres capturas registraron entre 10,1 y 10,2 F
 
 ### Decisión
 
-Utilizar YOLO26n entrenado durante 100 épocas, con una resolución de 640 × 640 y exportado a ONNX con opset 17.
+Utilizar YOLO26n por su tamaño reducido y su velocidad de inferencia en CPU.
 
-El modelo cumple los objetivos de precisión y exhaustividad, y la aplicación alcanza el objetivo de rendimiento en las capturas realizadas.
+Se ha elegido una resolución de 640 × 640 para mantener los detalles de los objetos sin aumentar excesivamente el coste computacional.
+
+Se han utilizado 100 épocas para permitir que el modelo aprenda las características de las tres clases.
+
+El modelo cumple los objetivos de precisión y exhaustividad, y la aplicación alcanza el objetivo de FPS en las capturas realizadas.
 
 La ampliación del dataset permitió mejorar los resultados sin aumentar el tamaño de la arquitectura.
 
