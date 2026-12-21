@@ -20,9 +20,9 @@ El detector se integra en la operación 9 de la aplicación proporcionada por el
 
 | Rendimiento | Objetivo | Resultado |
 |---|---:|---:|
-| FPS en CPU | 10 FPS | 10,1–10,2 FPS |
+| FPS en CPU | 10 FPS | 11,5-12 FPS observados |
 
-La latencia mediana del modelo en la evaluación offline es de 14,5 ms.
+La latencia mediana registrada en la evaluación offline anterior fue de 14,5 ms.
 
 Se cumplen los objetivos de precisión y exhaustividad, así como el objetivo de FPS en las tres capturas realizadas.
 
@@ -155,9 +155,9 @@ La inferencia en la aplicación se realiza mediante ONNX Runtime con CPU.
 | Resolución de entrada | 640 × 640 |
 | STAND_CONF | 0,40 |
 | STAND_IOU | 0,45 |
-| TARGET_FPS | 30 |
-| JPEG_QUALITY | 0,65 |
-| intra_op_num_threads | 4 |
+| TARGET_FPS | 60 |
+| JPEG_QUALITY | 0,60 |
+| intra_op_num_threads | 6 |
 
 `STAND_CONF` establece el umbral de confianza de las detecciones.
 
@@ -176,6 +176,34 @@ Inicialmente, la aplicación obtenía entre 8,3 y 9,1 FPS.
 Se aumentó la frecuencia objetivo de captura de 15 a 30 FPS, se redujo la calidad JPEG de 0,75 a 0,65 y se configuraron cuatro hilos para el paralelismo interno de ONNX Runtime.
 
 Tras estos cambios, las tres capturas registraron entre 10,1 y 10,2 FPS, sin modificar el modelo entrenado.
+
+### Evolución del rendimiento
+
+| Configuración | TARGET_FPS | JPEG_QUALITY | Hilos ONNX | FPS observados |
+|---|---:|---:|---:|---:|
+| Inicial | 15 | 0,75 | Automático | 8,3-9,1 |
+| Primera optimización | 30 | 0,65 | 4 | 10,1-10,2 |
+| Segunda optimización | 30 | 0,60 | 6 | Aproximadamente 10 |
+| Tercera optimización | 60 | 0,60 | 6 | 11,5-12 |
+
+La segunda optimización no produjo una mejora apreciable.
+
+Al revisar el frontend se observó que el envío de fotogramas
+está limitado por un temporizador y por la variable isSending,
+que impide enviar otro fotograma mientras se espera la respuesta.
+
+Se aumentó TARGET_FPS de 30 a 60 para reducir el intervalo
+entre intentos de captura de aproximadamente 33 a 17 ms.
+
+Con esta configuración se observaron entre 11,5 y 12 FPS,
+superando el objetivo de 10 FPS.
+
+El modelo ONNX, la resolución de entrada y los umbrales
+de confianza y NMS permanecen sin cambios.
+
+Las capturas anteriores conservan sus mediciones originales.
+Queda pendiente registrar la latencia y las mediciones
+individuales por clase con la nueva configuración.
 
 ## 6. Limitaciones
 

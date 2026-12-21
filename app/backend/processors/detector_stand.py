@@ -49,7 +49,7 @@ class DetectorStandProcessor:
         if not os.path.exists(ruta_modelo):
             raise FileNotFoundError(f"No existe el modelo {ruta_modelo}: cópialo a backend/assets/")
         opciones = ort.SessionOptions()
-        opciones.intra_op_num_threads = 4
+        opciones.intra_op_num_threads = 6
 
         self.sesion = ort.InferenceSession(
             ruta_modelo,
