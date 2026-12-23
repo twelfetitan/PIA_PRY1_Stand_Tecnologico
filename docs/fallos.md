@@ -69,3 +69,31 @@ La latencia mediana del modelo en la evaluación offline es de 14,5 ms.
 Tras las optimizaciones realizadas, la aplicación registra entre 10,1 y 10,2 FPS en las tres capturas, alcanzando el objetivo de rendimiento establecido.
 
 Estos resultados corresponden a las condiciones de las pruebas realizadas y pueden variar en otros equipos o situaciones.
+
+### Evolución del rendimiento
+
+| Configuración | TARGET_FPS | JPEG_QUALITY | Hilos ONNX | FPS observados |
+|---|---:|---:|---:|---:|
+| Inicial | 15 | 0,75 | Automático | 8,3-9,1 |
+| Primera optimización | 30 | 0,65 | 4 | 10,1-10,2 |
+| Segunda optimización | 30 | 0,60 | 6 | Aproximadamente 10 |
+| Tercera optimización | 60 | 0,60 | 6 | 11,5-12 |
+
+La segunda optimización no produjo una mejora apreciable.
+
+Al revisar el frontend se observó que el envío de fotogramas
+está limitado por un temporizador y por la variable isSending,
+que impide enviar otro fotograma mientras se espera la respuesta.
+
+Se aumentó TARGET_FPS de 30 a 60 para reducir el intervalo
+entre intentos de captura de aproximadamente 33 a 17 ms.
+
+Con esta configuración se observaron entre 11,5 y 12 FPS,
+superando el objetivo de 10 FPS.
+
+El modelo ONNX, la resolución de entrada y los umbrales
+de confianza y NMS permanecen sin cambios.
+
+Las capturas anteriores conservan sus mediciones originales.
+Queda pendiente registrar la latencia y las mediciones
+individuales por clase con la nueva configuración.
