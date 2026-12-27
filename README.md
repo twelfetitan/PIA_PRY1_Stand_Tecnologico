@@ -237,3 +237,10 @@ Se ha utilizado ChatGPT como herramienta de apoyo durante el desarrollo del proy
 La aplicación y los cuadernos se basan en el ejemplo proporcionado por el profesor y se han adaptado al stand tecnológico.
 
 El entrenamiento, las pruebas y la integración del modelo se han realizado en el equipo local.
+
+<!-- PIA_VIDEO_INICIO -->
+Para la elaboración del vídeo también se ha utilizado ChatGPT como apoyo en la
+revisión del guion y la automatización del montaje, junto con voz sintética.
+La demostración utiliza la aplicación real y un fichero de vídeo con fotografías
+de prueba. Véase [Creación del vídeo](docs/creacion_video.md).
+<!-- PIA_VIDEO_FIN -->

@@ -1,4 +1,4 @@
-﻿# Registro de decisiones
+# Registro de decisiones
 
 ## Registro 1. Lenguaje de la aplicación
 
@@ -435,3 +435,15 @@ El modelo ONNX, la resolución de entrada y los umbrales de confianza y NMS perm
 Las capturas anteriores conservan sus mediciones originales.
 
 Queda pendiente registrar nuevas capturas y mediciones individuales por clase con la configuración definitiva.
+
+<!-- PIA_VIDEO_INICIO -->
+## Preparación del vídeo de demostración
+
+Se decidió utilizar grabación de pantalla automatizada, voz sintética y
+fotografías reproducidas como fichero de vídeo en la aplicación. Se conservan
+los resultados reales, incluidos los errores de detección, y se reutilizan las
+grabaciones para corregir el montaje sin modificar el modelo.
+
+El procedimiento, las herramientas y las limitaciones están descritos en
+[Creación del vídeo](creacion_video.md).
+<!-- PIA_VIDEO_FIN -->

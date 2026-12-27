@@ -104,3 +104,32 @@ data/
 - Open Images: https://storage.googleapis.com/openimages/web/index.html
 - Licencia: https://creativecommons.org/licenses/by/2.0/
 - LabelImg: https://github.com/HumanSignal/labelImg
+
+## 10. Comprobacion final del dataset
+
+Se realizo una comprobacion automatica de integridad del dataset.
+
+| Comprobacion | Resultado |
+|---|---:|
+| Imagenes | 780 |
+| Ficheros de etiquetas | 780 |
+| Imagenes corruptas detectadas | 0 |
+| Etiquetas incorrectas detectadas | 0 |
+| Grupos de archivos identicos | 0 |
+| Identificadores compartidos entre conjuntos | 0 |
+| Registros de creditos | 774 |
+| Creditos duplicados | 0 |
+| Incidencias detectadas | 0 |
+
+### Distribucion de las cajas
+
+| Clase | Train | Val | Prueba |
+|---|---:|---:|---:|
+| Movil | 258 | 66 | 15 |
+| Raton | 231 | 62 | 15 |
+| Auriculares | 221 | 62 | 10 |
+| Total | 710 | 190 | 40 |
+
+Todas las imagenes disponen de sus etiquetas correspondientes.
+Los registros de creditos coinciden con las imagenes de Open Images
+y contienen la licencia CC BY 2.0.

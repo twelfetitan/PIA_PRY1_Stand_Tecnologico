@@ -1,99 +1,65 @@
-# Análisis de errores
+# Fallos tecnicos y limitaciones
 
-## 1. Resultados de la evaluación
+## 1. Anotacion de fotografias propias
 
-La evaluación se ha realizado sobre las 30 imágenes del conjunto de prueba utilizando el modelo ONNX definitivo.
+### Problema
 
-- Umbral de confianza: 0,40.
-- Umbral NMS IoU: 0,45.
-- IoU mínimo para considerar una detección correcta: 0,50.
+LabelImg se cerraba al intentar dibujar las cajas de los objetos.
 
-| Clase | VP | FP | FN | Precisión | Exhaustividad |
-|---|---:|---:|---:|---:|---:|
-| Móvil | 14 | 1 | 1 | 93,33 % | 93,33 % |
-| Ratón | 12 | 3 | 3 | 80 % | 80 % |
-| Auriculares | 8 | 1 | 2 | 88,89 % | 80 % |
-| Total | 34 | 5 | 6 | | |
+### Resultado esperado
 
-## 2. Análisis de imágenes con errores
+Poder anotar las fotografias y guardar las etiquetas en formato YOLO.
 
-| Imagen | Error | Posible causa | Posible mejora |
-|---|---|---|---|
-| `25d9787f2ccde077.jpg` | FN auriculares | Auriculares intrauditivos, diferentes de los de diadema. | Incorporar más variedad de auriculares. |
-| `2c9c2d81fff100a2.jpg` | FP y FN ratón | Ratón parcialmente recortado. | Incorporar objetos parcialmente visibles. |
-| `4692c20ea7b56a34.jpg` | FP ratón | Posible confusión con los accesorios. | Incorporar imágenes con cables y receptores. |
-| `7408fef212a5d3bc.jpg` | FP y FN ratón | Perspectiva, escala de grises y recorte del objeto. | Incorporar diferentes perspectivas e iluminaciones. |
-| `99a5f2675d442461.jpg` | FP móvil | Confusión con dispositivos electrónicos similares. | Incorporar ejemplos negativos de dispositivos similares. |
-| `aefbe8e355b22942.jpg` | FP y FN auriculares | Posible localización incorrecta del objeto. | Incorporar auriculares con micrófono y diferentes perspectivas. |
-| `prueba6.jpeg` | FN ratón y móvil | Fondo complejo, perspectiva y presencia de varios objetos. | Incorporar escenas con varios objetos simultáneamente. |
+### Causa
 
-Las causas indicadas son hipótesis obtenidas mediante el análisis visual de las imágenes.
+Se produjeron errores de compatibilidad relacionados con argumentos
+de tipo float en funciones de PyQt que esperaban valores enteros.
 
-## 3. Resumen de errores
+Tambien fue necesario proporcionar el fichero classes.txt.
 
-- Verdaderos positivos: 34.
-- Falsos positivos: 5.
-- Falsos negativos: 6.
-- Errores totales: 11.
-- Imágenes con errores: 7 de 30.
-- Latencia mediana en la evaluación offline: 14,5 ms.
+### Solucion
 
-## 4. Evolución del modelo
+Se corrigieron los problemas de compatibilidad y se completaron
+las anotaciones de las seis fotografias propias.
 
-Sobre el conjunto de prueba original, el primer modelo obtuvo 22 errores y el segundo modelo obtuvo 11 errores.
+## 2. Rendimiento inicial de la aplicacion
 
-La ampliación del dataset de entrenamiento permitió reducir los errores un 50 %.
+### Problema
 
-Posteriormente se sustituyeron dos imágenes de prueba que no cumplían adecuadamente los criterios del dataset. El modelo definitivo no se modificó y obtuvo 11 errores sobre el conjunto corregido.
+La operacion 9 funcionaba inicialmente entre 8,3 y 9,1 FPS.
 
-## 5. Rendimiento de la aplicación
+### Resultado esperado
 
-| Objeto | FPS iniciales | FPS finales | Latencia final |
-|---|---:|---:|---:|
-| Móvil | 8,9 | 10,2 | 21 ms |
-| Ratón | 9,1 | 10,1 | 21 ms |
-| Auriculares | 8,3 | 10,1 | 21 ms |
+Alcanzar al menos 10 FPS utilizando CPU.
 
-Para mejorar el rendimiento se aumentó TARGET_FPS de 15 a 30, se redujo JPEG_QUALITY de 0,75 a 0,65 y se configuraron cuatro hilos para el paralelismo interno de ONNX Runtime.
+### Intentos realizados
 
-No se modificó ni se volvió a entrenar el modelo.
+- Aumentar TARGET_FPS de 15 a 30.
+- Reducir la calidad JPEG.
+- Modificar el numero de hilos de ONNX Runtime.
+- Aumentar TARGET_FPS de 30 a 60.
 
-## 6. Conclusiones
+### Resultado
 
-El modelo cumple los objetivos de precisión y exhaustividad en las tres clases.
+Con la ultima configuracion se observaron entre 11,5 y 12 FPS.
 
-Los principales errores se producen con objetos parcialmente visibles, dispositivos similares, fondos complejos y escenas con varios objetos.
+No fue necesario modificar ni volver a entrenar el modelo.
 
-La latencia mediana del modelo en la evaluación offline es de 14,5 ms.
+Los detalles y las mediciones se encuentran en
+[decisiones.md](decisiones.md).
 
-Tras las optimizaciones realizadas, la aplicación registra entre 10,1 y 10,2 FPS en las tres capturas, alcanzando el objetivo de rendimiento establecido.
+## 3. Errores del modelo
 
-Estos resultados corresponden a las condiciones de las pruebas realizadas y pueden variar en otros equipos o situaciones.
+Los errores de deteccion, sus posibles causas y la comparacion
+con los objetivos se documentan en
+[02_evaluacion.ipynb](../notebooks/02_evaluacion.ipynb).
 
-### Evolución del rendimiento
+## 4. Limitaciones
 
-| Configuración | TARGET_FPS | JPEG_QUALITY | Hilos ONNX | FPS observados |
-|---|---:|---:|---:|---:|
-| Inicial | 15 | 0,75 | Automático | 8,3-9,1 |
-| Primera optimización | 30 | 0,65 | 4 | 10,1-10,2 |
-| Segunda optimización | 30 | 0,60 | 6 | Aproximadamente 10 |
-| Tercera optimización | 60 | 0,60 | 6 | 11,5-12 |
+El rendimiento depende del equipo y de las condiciones de uso.
 
-La segunda optimización no produjo una mejora apreciable.
+La revision visual del dataset ha sido parcial.
+Las comprobaciones automaticas de integridad no encontraron incidencias.
 
-Al revisar el frontend se observó que el envío de fotogramas
-está limitado por un temporizador y por la variable isSending,
-que impide enviar otro fotograma mientras se espera la respuesta.
-
-Se aumentó TARGET_FPS de 30 a 60 para reducir el intervalo
-entre intentos de captura de aproximadamente 33 a 17 ms.
-
-Con esta configuración se observaron entre 11,5 y 12 FPS,
-superando el objetivo de 10 FPS.
-
-El modelo ONNX, la resolución de entrada y los umbrales
-de confianza y NMS permanecen sin cambios.
-
-Las capturas anteriores conservan sus mediciones originales.
-Queda pendiente registrar la latencia y las mediciones
-individuales por clase con la nueva configuración.
+Los resultados de la evaluacion no garantizan la generalizacion
+del modelo a todas las situaciones posibles.
