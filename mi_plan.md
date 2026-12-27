@@ -6,13 +6,13 @@
 |---|---|---|
 | 1. Prepara tu repositorio | 20/12 | [x] |
 | 2. Fija tu stand y tu objetivo | 20/12 | [x] |
-| 3. Reúne y anota tu dataset | 21/12 – 27/12 | [ ] |
-| 4. Haz tu prueba aparte | 21/12 – 27/12 | [ ] |
-| 5. Entrena y exporta tu modelo | 26/12 – 30/12 | [ ] |
-| 6. Pon tu modelo en la app y pruébala | 28/12 – 02/01 | [ ] |
-| 7. Evalúa sobre tu prueba aparte | 29/12 – 04/01 | [ ] |
-| 8. Escribe tu README | 02/01 – 05/01 | [ ] |
-| 9. Escribe docs/decisiones.md | 02/01 – 05/01 | [ ] |
+| 3. Reúne y anota tu dataset | 21/12 – 27/12 | [x] |
+| 4. Haz tu prueba aparte | 21/12 – 27/12 | [x] |
+| 5. Entrena y exporta tu modelo | 26/12 – 30/12 | [x] |
+| 6. Pon tu modelo en la app y pruébala | 28/12 – 02/01 | [x] |
+| 7. Evalúa sobre tu prueba aparte | 29/12 – 04/01 | [x] |
+| 8. Escribe tu README | 02/01 – 05/01 | [x] |
+| 9. Escribe docs/decisiones.md | 02/01 – 05/01 | [x] |
 | 10. Revisa y entrega (hasta el viernes 8/1) | 05/01 – 08/01 | [ ] |
 
 ## 2. Mi stand y mi objetivo
