@@ -389,8 +389,6 @@ La resolución de 640 permite conservar más información visual, especialmente 
 
 Las 100 épocas permiten realizar un entrenamiento completo en un tiempo asumible de aproximadamente 14,52 minutos.
 
-No se ha realizado una comparación específica con otras cantidades de épocas, por lo que no se afirma que 100 sea el valor óptimo.
-
 Se mantienen los objetivos originales de `mi_plan.md`, sin reducirlos después de conocer los resultados.
 
 ### Cuándo la cambiaría

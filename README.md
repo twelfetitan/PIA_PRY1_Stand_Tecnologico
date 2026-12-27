@@ -250,9 +250,8 @@ La aplicación y los cuadernos se basan en el ejemplo proporcionado por el profe
 
 El entrenamiento, las pruebas y la integración del modelo se han realizado en el equipo local.
 
-<!-- PIA_VIDEO_INICIO -->
+
 Para la elaboración del vídeo también se ha utilizado ChatGPT como apoyo en la
 revisión del guion y la automatización del montaje, junto con voz sintética.
 La demostración utiliza la aplicación real y un fichero de vídeo con fotografías
-de prueba. Véase [Creación del vídeo](docs/creacion_video.md).
-<!-- PIA_VIDEO_FIN -->
+de prueba. [Creación del vídeo](docs/creacion_video.md).

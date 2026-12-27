@@ -1,4 +1,3 @@
-<!-- PIA_VIDEO_REVISION -->
 # Creación del vídeo del proyecto
 
 ## Objetivo

@@ -75,8 +75,6 @@ La evaluación se ha realizado sobre las 30 imágenes del conjunto de prueba uti
 | `aefbe8e355b22942.jpg` | FP y FN auriculares | Posible localización incorrecta del objeto. | Incorporar auriculares con micrófono y diferentes perspectivas. |
 | `prueba6.jpeg` | FN ratón y móvil | Fondo complejo, perspectiva y presencia de varios objetos. | Incorporar escenas con varios objetos simultáneamente. |
 
-Las causas indicadas son hipótesis obtenidas mediante el análisis visual de las imágenes.
-
 En total se obtuvieron 34 VP, 5 FP y 6 FN (11 errores repartidos en 7 imágenes). La comparación con los objetivos y el análisis completo se encuentran en [02_evaluacion.ipynb](../notebooks/02_evaluacion.ipynb).
 
 ## 4. Limitaciones
