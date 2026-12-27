@@ -52,23 +52,8 @@ y no garantizan ese rendimiento en todas las condiciones.
 
 Se empleó ChatGPT como apoyo para revisar el guion, preparar los scripts y
 explicar el proceso; las pruebas y grabaciones del detector proceden del equipo
-local. Se utiliza voz sintética. El alumno debe revisar las explicaciones,
-adaptarlas a sus propias palabras y comprobar que puede justificar los conceptos.
+local. Se utiliza voz sintética.
 
 Se optó por automatizar el montaje para mantener tiempos coherentes y poder
 corregir escenas sin repetir toda la grabación. La demostración conserva las
 predicciones reales del modelo.
-
-## Verificación y entrega
-
-- Formato: MP4, H.264, audio AAC, 1920 × 1080.
-- Duración del montaje sin carátula: 451.5 segundos.
-- La comprobación de duración, formato y decodificación fue automática.
-- Queda pendiente revisar visualmente y escuchar el resultado completo.
-- Pendiente de incorporar la carátula oficial que facilite el profesor y
-  verificar la duración final, que no debe superar ocho minutos.
-- Pendiente de subir el vídeo y añadir el enlace definitivo en
-  EnlaceAlVideo.txt. No se publica automáticamente ni se concede permiso
-  de difusión en redes sociales.
-
-El modelo ONNX y el dataset no se han modificado para esta revisión audiovisual.
