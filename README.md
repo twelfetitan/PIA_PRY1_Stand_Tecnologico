@@ -147,6 +147,17 @@ La inferencia en la aplicación se realiza mediante ONNX Runtime con CPU.
 - [Créditos de las imágenes](data/CREDITOS.csv).
 - [Análisis de errores](docs/fallos.md).
 - [Registro de decisiones](docs/decisiones.md).
+- [Pruebas automatizadas](docs/pruebas.md).
+
+### Pruebas del software
+
+Desde la raíz del repositorio, con el entorno Python del proyecto activado:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Las pruebas comprueban el preprocesamiento, el posprocesamiento y la inferencia real con ONNX Runtime. También se ejecutan mediante GitHub Actions con las dependencias CPU del perfil LITE. No sustituyen la evaluación de precisión, exhaustividad ni FPS.
 
 ## 5. Parámetros
 
@@ -233,7 +244,15 @@ Se ha utilizado ChatGPT como herramienta de apoyo durante el desarrollo del proy
 - Interpretar los resultados del entrenamiento y la evaluación.
 - Optimizar el rendimiento de la aplicación.
 - Preparar y revisar la documentación.
+- Diseñar y documentar las pruebas automatizadas.
 
 La aplicación y los cuadernos se basan en el ejemplo proporcionado por el profesor y se han adaptado al stand tecnológico.
 
 El entrenamiento, las pruebas y la integración del modelo se han realizado en el equipo local.
+
+<!-- PIA_VIDEO_INICIO -->
+Para la elaboración del vídeo también se ha utilizado ChatGPT como apoyo en la
+revisión del guion y la automatización del montaje, junto con voz sintética.
+La demostración utiliza la aplicación real y un fichero de vídeo con fotografías
+de prueba. Véase [Creación del vídeo](docs/creacion_video.md).
+<!-- PIA_VIDEO_FIN -->

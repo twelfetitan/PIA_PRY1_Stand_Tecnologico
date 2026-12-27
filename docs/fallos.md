@@ -1,6 +1,54 @@
-# Análisis de errores
+# Fallos técnicos y limitaciones
 
-## 1. Resultados de la evaluación
+## 1. Anotación de fotografías propias
+
+### Problema
+
+LabelImg se cerraba al intentar dibujar las cajas de los objetos.
+
+### Resultado esperado
+
+Poder anotar las fotografías y guardar las etiquetas en formato YOLO.
+
+### Causa
+
+Se produjeron errores de compatibilidad relacionados con argumentos
+de tipo float en funciones de PyQt que esperaban valores enteros.
+
+También fue necesario proporcionar el fichero classes.txt.
+
+### Solución
+
+Se corrigieron los problemas de compatibilidad y se completaron
+las anotaciones de las seis fotografías propias.
+
+## 2. Rendimiento inicial de la aplicacion
+
+### Problema
+
+La operación 9 funcionaba inicialmente entre 8,3 y 9,1 FPS.
+
+### Resultado esperado
+
+Alcanzar al menos 10 FPS utilizando CPU.
+
+### Intentos realizados
+
+- Aumentar TARGET_FPS de 15 a 30.
+- Reducir la calidad JPEG.
+- Modificar el número de hilos de ONNX Runtime.
+- Aumentar TARGET_FPS de 30 a 60.
+
+### Resultado
+
+Con la última configuracion se observaron entre 11,5 y 12 FPS.
+
+No fue necesario modificar ni volver a entrenar el modelo.
+
+Los detalles y las mediciones se encuentran en
+[decisiones.md](decisiones.md).
+
+## 3. Errores del modelo
 
 La evaluación se ha realizado sobre las 30 imágenes del conjunto de prueba utilizando el modelo ONNX definitivo.
 
@@ -15,7 +63,7 @@ La evaluación se ha realizado sobre las 30 imágenes del conjunto de prueba uti
 | Auriculares | 8 | 1 | 2 | 88,89 % | 80 % |
 | Total | 34 | 5 | 6 | | |
 
-## 2. Análisis de imágenes con errores
+### Imágenes con errores
 
 | Imagen | Error | Posible causa | Posible mejora |
 |---|---|---|---|
@@ -29,71 +77,14 @@ La evaluación se ha realizado sobre las 30 imágenes del conjunto de prueba uti
 
 Las causas indicadas son hipótesis obtenidas mediante el análisis visual de las imágenes.
 
-## 3. Resumen de errores
+En total se obtuvieron 34 VP, 5 FP y 6 FN (11 errores repartidos en 7 imágenes). La comparación con los objetivos y el análisis completo se encuentran en [02_evaluacion.ipynb](../notebooks/02_evaluacion.ipynb).
 
-- Verdaderos positivos: 34.
-- Falsos positivos: 5.
-- Falsos negativos: 6.
-- Errores totales: 11.
-- Imágenes con errores: 7 de 30.
-- Latencia mediana en la evaluación offline: 14,5 ms.
+## 4. Limitaciones
 
-## 4. Evolución del modelo
+El rendimiento depende del equipo y de las condiciones de uso.
 
-Sobre el conjunto de prueba original, el primer modelo obtuvo 22 errores y el segundo modelo obtuvo 11 errores.
+La revisión visual del dataset ha sido parcial.
+Las comprobaciones automáticas de integridad no encontraron incidencias.
 
-La ampliación del dataset de entrenamiento permitió reducir los errores un 50 %.
-
-Posteriormente se sustituyeron dos imágenes de prueba que no cumplían adecuadamente los criterios del dataset. El modelo definitivo no se modificó y obtuvo 11 errores sobre el conjunto corregido.
-
-## 5. Rendimiento de la aplicación
-
-| Objeto | FPS iniciales | FPS finales | Latencia final |
-|---|---:|---:|---:|
-| Móvil | 8,9 | 10,2 | 21 ms |
-| Ratón | 9,1 | 10,1 | 21 ms |
-| Auriculares | 8,3 | 10,1 | 21 ms |
-
-Para mejorar el rendimiento se aumentó TARGET_FPS de 15 a 30, se redujo JPEG_QUALITY de 0,75 a 0,65 y se configuraron cuatro hilos para el paralelismo interno de ONNX Runtime.
-
-No se modificó ni se volvió a entrenar el modelo.
-
-## 6. Conclusiones
-
-El modelo cumple los objetivos de precisión y exhaustividad en las tres clases.
-
-Los principales errores se producen con objetos parcialmente visibles, dispositivos similares, fondos complejos y escenas con varios objetos.
-
-La latencia mediana del modelo en la evaluación offline es de 14,5 ms.
-
-Tras las optimizaciones realizadas, la aplicación registra entre 10,1 y 10,2 FPS en las tres capturas, alcanzando el objetivo de rendimiento establecido.
-
-Estos resultados corresponden a las condiciones de las pruebas realizadas y pueden variar en otros equipos o situaciones.
-
-### Evolución del rendimiento
-
-| Configuración | TARGET_FPS | JPEG_QUALITY | Hilos ONNX | FPS observados |
-|---|---:|---:|---:|---:|
-| Inicial | 15 | 0,75 | Automático | 8,3-9,1 |
-| Primera optimización | 30 | 0,65 | 4 | 10,1-10,2 |
-| Segunda optimización | 30 | 0,60 | 6 | Aproximadamente 10 |
-| Tercera optimización | 60 | 0,60 | 6 | 11,5-12 |
-
-La segunda optimización no produjo una mejora apreciable.
-
-Al revisar el frontend se observó que el envío de fotogramas
-está limitado por un temporizador y por la variable isSending,
-que impide enviar otro fotograma mientras se espera la respuesta.
-
-Se aumentó TARGET_FPS de 30 a 60 para reducir el intervalo
-entre intentos de captura de aproximadamente 33 a 17 ms.
-
-Con esta configuración se observaron entre 11,5 y 12 FPS,
-superando el objetivo de 10 FPS.
-
-El modelo ONNX, la resolución de entrada y los umbrales
-de confianza y NMS permanecen sin cambios.
-
-Las capturas anteriores conservan sus mediciones originales.
-Queda pendiente registrar la latencia y las mediciones
-individuales por clase con la nueva configuración.
+Los resultados de la evaluación no garantizan la generalización
+del modelo a todas las situaciones posibles.

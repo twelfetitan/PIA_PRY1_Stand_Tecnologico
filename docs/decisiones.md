@@ -435,3 +435,36 @@ El modelo ONNX, la resolución de entrada y los umbrales de confianza y NMS perm
 Las capturas anteriores conservan sus mediciones originales.
 
 Queda pendiente registrar nuevas capturas y mediciones individuales por clase con la configuración definitiva.
+
+## Preparación del vídeo de demostración
+
+Se decidió utilizar grabación de pantalla automatizada, voz sintética y
+fotografías reproducidas como fichero de vídeo en la aplicación. Se conservan
+los resultados reales, incluidos los errores de detección, y se reutilizan las
+grabaciones para corregir el montaje sin modificar el modelo.
+
+El procedimiento, las herramientas y las limitaciones están descritos en
+[Creación del vídeo](creacion_video.md).
+
+
+## Pruebas automatizadas e integración continua
+
+Se decidió incorporar pruebas automatizadas mediante `unittest` para
+comprobar que el detector mantiene su funcionamiento ante posibles
+modificaciones del código.
+
+Se han implementado seis pruebas unitarias y una prueba de integración
+con el modelo ONNX real.
+
+También se ha configurado GitHub Actions para ejecutar automáticamente
+las pruebas, facilitando la detección de errores antes de integrar
+cambios en la rama principal.
+
+En las ejecuciones realizadas en GitHub Actions se superaron las siete
+pruebas sin errores.
+
+Estas pruebas complementan la evaluación del modelo, pero no sustituyen
+las mediciones de precisión, exhaustividad y rendimiento.
+
+El procedimiento y las instrucciones de ejecución se encuentran en
+[pruebas.md](pruebas.md).
