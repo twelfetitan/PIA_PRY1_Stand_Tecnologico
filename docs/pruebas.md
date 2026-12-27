@@ -37,6 +37,10 @@ No se necesita entrenar el modelo, descargar los CSV de Open Images, abrir OBS, 
 
 El flujo de trabajo de GitHub Actions ejecuta las mismas pruebas en Linux con Python 3.10 y las versiones del detector del contenedor LITE. Se ejecuta al abrir o actualizar una PR a main, al subir cambios a main y de forma manual. El resultado se consulta en la pestaña Actions o Checks de GitHub.
 
+## Resultado registrado
+
+El 27/12/2026, la [ejecución de GitHub Actions n.º 4](https://github.com/twelfetitan/PIA_PRY1_Stand_Tecnologico/actions/runs/52098364409) terminó correctamente. La primera ejecución también registró 7 pruebas superadas y 0 fallos; incluida la inferencia con el ONNX real. Esta comprobación se realizó en Linux, no es una medición de rendimiento del portátil.
+
 ## Alcance
 
 Estas pruebas de software complementan la [evaluación de precisión y exhaustividad](../notebooks/02_evaluacion.ipynb) y las comprobaciones del [dataset](dataset.md). No sustituyen la evaluación sobre las 30 imágenes, las pruebas de la aplicación con cámara/vídeo y las mediciones de FPS en el equipo local. No se fija un umbral de latencia en CI, ya que el hardware es diferente.
