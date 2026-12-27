@@ -14,7 +14,7 @@ Las imágenes proceden de Open Images V7, con licencia CC BY 2.0.
 
 La información sobre la autoría, procedencia y licencia de cada imagen se encuentra en `data/CREDITOS.csv`.
 
-También se han incorporado seis fotografías propias, desde `prueba1.jpeg` hasta `prueba6.jpeg`, realizadas por mi y anotadas manualmente mediante LabelImg. Estas fotografías pertenecen exclusivamente al conjunto de prueba.
+También se han incorporado seis fotografías propias, desde `prueba1.jpeg` hasta `prueba6.jpeg`, realizadas por mí y anotadas manualmente mediante LabelImg. Estas fotografías pertenecen exclusivamente al conjunto de prueba.
 
 ## 3. Distribución del dataset
 
@@ -105,15 +105,15 @@ data/
 - Licencia: https://creativecommons.org/licenses/by/2.0/
 - LabelImg: https://github.com/HumanSignal/labelImg
 
-## 10. Comprobacion final del dataset
+## 10. Comprobación final del dataset
 
-Se realizo una comprobacion automatica de integridad del dataset.
+Se realizó una comprobación automática de integridad del dataset.
 
 | Comprobacion | Resultado |
 |---|---:|
-| Imagenes | 780 |
+| Imágenes | 780 |
 | Ficheros de etiquetas | 780 |
-| Imagenes corruptas detectadas | 0 |
+| Imágenes corruptas detectadas | 0 |
 | Etiquetas incorrectas detectadas | 0 |
 | Grupos de archivos identicos | 0 |
 | Identificadores compartidos entre conjuntos | 0 |
@@ -121,15 +121,15 @@ Se realizo una comprobacion automatica de integridad del dataset.
 | Creditos duplicados | 0 |
 | Incidencias detectadas | 0 |
 
-### Distribucion de las cajas
+### Distribución de las cajas
 
 | Clase | Train | Val | Prueba |
 |---|---:|---:|---:|
-| Movil | 258 | 66 | 15 |
-| Raton | 231 | 62 | 15 |
+| Móvil | 258 | 66 | 15 |
+| Ratón | 231 | 62 | 15 |
 | Auriculares | 221 | 62 | 10 |
 | Total | 710 | 190 | 40 |
 
-Todas las imagenes disponen de sus etiquetas correspondientes.
-Los registros de creditos coinciden con las imagenes de Open Images
+Todas las imágenes disponen de sus etiquetas correspondientes.
+Los registros de creditos coinciden con las imágenes de Open Images
 y contienen la licencia CC BY 2.0.
